@@ -1,0 +1,60 @@
+.role-picker {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 2px;
+  padding: 0;
+  border: 0;
+}
+
+.role-picker legend {
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.role-picker__option {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #dedfd5;
+  border-radius: 8px;
+  background: #fff;
+  color: #667067;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.role-picker__option:hover {
+  border-color: #a6b69a;
+}
+
+.role-picker__option.is-selected {
+  border-color: var(--green-700);
+  background: #edf3e6;
+  color: var(--green-900);
+}
+
+.role-picker__dot {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid #aeb5a9;
+  border-radius: 50%;
+}
+
+.role-picker__option.is-selected .role-picker__dot {
+  border: 4px solid var(--green-700);
+  background: #fff;
+}
+
+@media (max-width: 500px) {
+  .role-picker__option {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 7px;
+    font-size: 0.71rem;
+  }
+}

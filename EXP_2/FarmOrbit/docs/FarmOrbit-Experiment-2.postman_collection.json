@@ -1,0 +1,347 @@
+{
+  "info": {
+    "_postman_id": "d4a0f4d0-7588-4fb9-8e43-2b18df4ba202",
+    "name": "FarmOrbit Experiment 2 REST APIs",
+    "description": "CRUD, category filter, search, bookings, and health check for the FarmOrbit Express API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "machineryId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health check succeeds when MongoDB is connected', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.database.status).to.eql('connected');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Machinery",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"machineryName\": \"Greenfield Tractor\",\n  \"category\": \"Tractor\",\n  \"description\": \"A well-maintained 55 HP tractor suitable for ploughing and hauling.\",\n  \"rentalPricePerHour\": 75,\n  \"location\": \"Greenfield Farm, Iowa\",\n  \"availability\": \"Available\",\n  \"ownerName\": \"Alex Morgan\",\n  \"contactNumber\": \"+1 555 0100\",\n  \"imageUrl\": \"https://example.com/greenfield-tractor.jpg\"\n}"
+        },
+        "url": "{{baseUrl}}/api/machinery"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Machinery is created', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.machineryName).to.eql('Greenfield Tractor');",
+              "  pm.collectionVariables.set('machineryId', body.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get All Machinery",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/machinery"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Machinery list is returned', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Machinery by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/machinery/{{machineryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Machinery record is returned', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data._id).to.eql(pm.collectionVariables.get('machineryId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter Machinery by Category",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/machinery/category/Tractor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Machinery is filtered by category', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.response.json().data.forEach(function (item) {",
+              "    pm.expect(item.category).to.eql('Tractor');",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search Machinery by Name",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/machinery/search?name=tractor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Name search is case-insensitive', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.some(function (item) { return item.machineryName === 'Greenfield Tractor'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"machineryId\": \"{{machineryId}}\",\n  \"farmerName\": \"Maya Singh\",\n  \"farmerEmail\": \"maya@example.com\",\n  \"bookingDate\": \"2030-01-15T10:00:00.000Z\",\n  \"rentalHours\": 2\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking total is calculated by the server', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.data.totalCost).to.eql(150);",
+              "  pm.expect(body.data.bookingStatus).to.eql('Pending');",
+              "  pm.collectionVariables.set('bookingId', body.data._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get All Bookings",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking list is returned', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Booking by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking record is returned', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data._id).to.eql(pm.collectionVariables.get('bookingId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Booking Status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingStatus\": \"Approved\"\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking status is updated', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.bookingStatus).to.eql('Approved');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Machinery",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rentalPricePerHour\": 85,\n  \"location\": \"North Field, Greenfield Farm\"\n}"
+        },
+        "url": "{{baseUrl}}/api/machinery/{{machineryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Machinery details are updated', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.rentalPricePerHour).to.eql(85);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Booking",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking is deleted', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Machinery",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/machinery/{{machineryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Machinery is deleted', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
