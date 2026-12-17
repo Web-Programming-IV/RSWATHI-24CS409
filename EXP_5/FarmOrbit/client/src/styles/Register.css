@@ -1,0 +1,24 @@
+.register-form {
+  gap: 13px;
+}
+
+.register-form__passwords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.register-form__passwords .field input {
+  padding-inline: 11px;
+  font-size: 0.77rem;
+}
+
+.show-passwords {
+  margin-top: 1px;
+}
+
+@media (max-width: 430px) {
+  .register-form__passwords {
+    grid-template-columns: 1fr;
+  }
+}

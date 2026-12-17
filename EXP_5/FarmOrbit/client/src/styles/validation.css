@@ -1,0 +1,67 @@
+.field-error {
+  margin: -2px 0 0;
+  color: #993e2e;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.field input.has-error,
+.field select.has-error,
+.form-grid input.has-error,
+.form-grid select.has-error,
+.form-grid textarea.has-error {
+  border-color: #b94f43;
+  box-shadow: 0 0 0 2px rgb(185 79 67 / 10%);
+}
+
+.form-feedback {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.form-feedback--error {
+  background: #fff0ec;
+  color: #993e2e;
+}
+
+.form-feedback--success {
+  background: #edf5e9;
+  color: #315d36;
+}
+
+.button:disabled,
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
+}
+
+.validation-page-message {
+  max-width: 640px;
+  margin: 15vh auto;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.validation-page-message h1 {
+  color: var(--green-900, var(--green));
+}
+
+.sidebar {
+  overflow-y: auto;
+}
+
+.sidebar nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.logout-link {
+  flex-shrink: 0;
+}
